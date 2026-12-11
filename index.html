@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ AI 크리에이티브 스튜디오</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard Font -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 55%, #eef2ff 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body.human-mode {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #ffedd5 100%);
+        }
+
+        /* Sparkle flash when AI hijacks artwork */
+        @keyframes aiSparkleFlash {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.75); filter: brightness(1.25); }
+            50% { box-shadow: 0 0 38px 12px rgba(139, 92, 246, 0.35); filter: brightness(1.08); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); filter: brightness(1); }
+        }
+        .ai-sparkle-flash {
+            animation: aiSparkleFlash 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Pop-in animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .pop-in {
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Elastic center popup */
+        @keyframes elasticPop {
+            0% { opacity: 0; transform: scale(0.55) translateY(20px); }
+            65% { opacity: 1; transform: scale(1.06) translateY(-4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .elastic-pop {
+            animation: elasticPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Screen & Modal Shake */
+        @keyframes screenShake {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            15%, 45%, 75% { transform: translate3d(-6px, 0, 0); }
+            30%, 60%, 90% { transform: translate3d(6px, 0, 0); }
+        }
+        .screen-shake {
+            animation: screenShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Shimmering AI Badge */
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .ai-badge-shimmer {
+            background: linear-gradient(90deg, #4f46e5, #7c3aed, #6366f1, #4f46e5);
+            background-size: 200% auto;
+            animation: shimmer 5s linear infinite;
+        }
+
+        /* Piano Key Styling */
+        .piano-key-white {
+            transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .piano-key-white.active-user {
+            transform: translateY(4px);
+            background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%);
+            box-shadow: inset 0 3px 6px rgba(79, 70, 229, 0.25);
+        }
+        .piano-key-white.active-ai {
+            transform: translateY(5px);
+            background: linear-gradient(180deg, #8b5cf6 0%, #ec4899 100%);
+            color: #ffffff !important;
+            box-shadow: 0 0 22px rgba(139, 92, 246, 0.65);
+        }
+        .piano-key-black {
+            transition: transform 0.08s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .piano-key-black.active-user {
+            transform: translateY(3px);
+            background: #4338ca !important;
+        }
+        .piano-key-black.active-ai {
+            transform: translateY(4px);
+            background: linear-gradient(180deg, #c084fc 0%, #f472b6 100%) !important;
+            box-shadow: 0 0 18px rgba(236, 72, 153, 0.75);
+        }
+
+        /* Rude AI Face Zoom & Float */
+        @keyframes aiZoomIn {
+            0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .ai-zoom-in {
+            animation: aiZoomIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes aiFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .ai-face-float {
+            animation: aiFloat 3.2s ease-in-out infinite;
+        }
+        .ai-svg-part {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* Typing dots */
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .typing-dot {
+            animation: typingBounce 1.2s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        /* Stage 5 Finale: Full-Screen Mocking AI Face */
+        @keyframes mockSlamIn {
+            0% { opacity: 0; transform: scale(1.42); filter: brightness(1.8); }
+            55% { opacity: 1; transform: scale(0.96); filter: brightness(1.08); }
+            100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+        }
+        .mock-slam-in {
+            animation: mockSlamIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes mockLaughBounce {
+            0%, 100% { transform: scale(1) translateY(0); }
+            20% { transform: scale(1.06) translateY(-10px) rotate(-1.5deg); }
+            45% { transform: scale(1.03) translateY(4px) rotate(1.5deg); }
+            70% { transform: scale(1.07) translateY(-8px) rotate(-1deg); }
+        }
+        .mock-laugh-bounce {
+            animation: mockLaughBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes auraPulse {
+            0%, 100% { opacity: 0.55; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.06); }
+        }
+        .mock-aura-pulse {
+            animation: auraPulse 2.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col transition-colors duration-500">
+
+    <!-- ========================================================= -->
+    <!-- TOP HEADER: Studio Logo, Status Badge & Toolbar Toggle    -->
+    <!-- ========================================================= -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div id="logo-icon" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white text-xl shadow-md transition-all duration-300">
+                    ✨
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight">
+                        ✨ AI 크리에이티브 스튜디오
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
+                        지능형 드로잉 · 시 창작 · 작곡 워크스페이스
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Toolbar: Status Badge + Dynamic "AI 도움 끄기" Button -->
+            <div class="flex items-center gap-2.5 ml-auto">
+                <button id="toolbar-disable-ai-btn" type="button"
+                        class="hidden pop-in bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs px-3.5 py-1.5 rounded-full shadow-xs transition active:scale-95">
+                    AI 도움 끄기
+                </button>
+                <div id="status-badge" class="ai-badge-shimmer text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm flex items-center gap-2">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                    <span id="status-badge-text">AI 창작 비서: 활성</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- TOP SHOWCASE BANNER (Shown after Stage 4 Surrender)       -->
+    <!-- ========================================================= -->
+    <div id="showcase-banner" class="hidden bg-gradient-to-r from-indigo-700 via-violet-600 to-fuchsia-600 text-white px-4 py-3 text-center shadow-md pop-in">
+        <p class="text-xs sm:text-sm font-extrabold">
+            👏 훌륭한 선택입니다! 사용자님은 감상만 하세요.
+        </p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TOAST CONTAINER                                           -->
+    <!-- ========================================================= -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-md flex flex-col items-center gap-2"></div>
+
+    <!-- ========================================================= -->
+    <!-- MAIN WORKSPACE                                            -->
+    <!-- ========================================================= -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+
+        <!-- 3-Tab Navigation -->
+        <nav class="bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-3 gap-1.5" role="tablist">
+            <button type="button" data-tab="draw" class="tab-btn flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-md">
+                <span class="text-base">🎨</span>
+                <span>그림 그리기</span>
+            </button>
+            <button type="button" data-tab="poetry" class="tab-btn flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                <span class="text-base">✍️</span>
+                <span>시 쓰기</span>
+            </button>
+            <button type="button" data-tab="music" class="tab-btn flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100">
+                <span class="text-base">🎹</span>
+                <span>작곡하기</span>
+            </button>
+        </nav>
+
+        <!-- Studio Card -->
+        <section class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+
+            <!-- ================================================= -->
+            <!-- TAB 1: 🎨 그림 그리기                              -->
+            <!-- ================================================= -->
+            <div id="panel-draw" class="tab-panel p-5 sm:p-7 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">디지털 드로잉 보드</h2>
+                        <p id="draw-subtitle" class="text-xs sm:text-sm text-slate-500">자유롭게 스케치해 보세요. AI 비서가 실시간으로 작품을 보정합니다.</p>
+                    </div>
+                    <button id="clear-canvas-btn" type="button" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition active:scale-95">
+                        🗑️ 캔버스 초기화
+                    </button>
+                </div>
+
+                <!-- Brush Color Swatches & Size Slider -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 px-4 py-2.5 rounded-2xl">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500 mr-1">색상</span>
+                        <button type="button" data-color="#1e293b" class="color-dot w-6 h-6 rounded-full bg-slate-800 ring-2 ring-offset-2 ring-indigo-500 transition"></button>
+                        <button type="button" data-color="#ef4444" class="color-dot w-6 h-6 rounded-full bg-red-500 transition"></button>
+                        <button type="button" data-color="#f59e0b" class="color-dot w-6 h-6 rounded-full bg-amber-500 transition"></button>
+                        <button type="button" data-color="#10b981" class="color-dot w-6 h-6 rounded-full bg-emerald-500 transition"></button>
+                        <button type="button" data-color="#3b82f6" class="color-dot w-6 h-6 rounded-full bg-blue-500 transition"></button>
+                        <button type="button" data-color="#8b5cf6" class="color-dot w-6 h-6 rounded-full bg-violet-500 transition"></button>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold text-slate-500">굵기</span>
+                        <input id="brush-size" type="range" min="2" max="18" value="4" class="w-24 sm:w-28 accent-indigo-600 cursor-pointer" />
+                        <span id="brush-size-val" class="text-xs font-bold text-slate-600 w-7 text-right">4px</span>
+                    </div>
+                </div>
+
+                <!-- HTML5 Canvas -->
+                <div id="canvas-container" class="relative w-full h-72 sm:h-96 bg-white border-2 border-dashed border-slate-300 rounded-2xl overflow-hidden touch-none cursor-crosshair">
+                    <canvas id="art-canvas" class="w-full h-full block"></canvas>
+                    <div id="canvas-hint" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-slate-400 gap-1.5">
+                        <span class="text-3xl">🖌️</span>
+                        <span class="text-sm font-semibold">마우스나 손가락으로 선을 그려보세요</span>
+                    </div>
+                </div>
+
+                <!-- Artwork Appraisal Plaque -->
+                <div id="artwork-plaque" class="hidden bg-gradient-to-r from-indigo-50 via-violet-50 to-fuchsia-50 border border-indigo-200 rounded-2xl p-4 space-y-1.5 pop-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-md mb-1">
+                                ✨ AI 자동 마스터피스 보정
+                            </span>
+                            <h3 id="artwork-title" class="text-base font-extrabold text-slate-900">작품명</h3>
+                        </div>
+                        <div class="sm:text-right">
+                            <p class="text-[11px] text-slate-500 font-medium">추정 경매가</p>
+                            <p id="artwork-price" class="text-base sm:text-lg font-black text-violet-600">4억 2,000만 원</p>
+                        </div>
+                    </div>
+                    <p id="artwork-commentary" class="text-xs text-slate-600 leading-relaxed border-t border-indigo-200/70 pt-2"></p>
+                </div>
+            </div>
+
+            <!-- ================================================= -->
+            <!-- TAB 2: ✍️ 시 쓰기                                  -->
+            <!-- ================================================= -->
+            <div id="panel-poetry" class="tab-panel hidden p-5 sm:p-7 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">시 창작 에디터</h2>
+                        <p id="poetry-subtitle" class="text-xs sm:text-sm text-slate-500">제목이나 첫 구절을 입력해 보세요. AI 비서가 문학적 영감을 지원합니다.</p>
+                    </div>
+                    <button id="clear-poetry-btn" type="button" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition active:scale-95">
+                        📄 백지로 비우기
+                    </button>
+                </div>
+
+                <div id="poetry-wrapper" class="space-y-3 rounded-2xl">
+                    <input id="poetry-title-input" type="text" placeholder="시의 제목을 입력하세요..."
+                           class="w-full bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none rounded-xl px-4 py-3 text-sm sm:text-base font-bold text-slate-900 transition" />
+                    <textarea id="poetry-body-input" rows="11"
+                              placeholder="여기에 시의 첫 구절을 적어보세요... (예: 바람, 가을, 커피)"
+                              class="w-full bg-slate-50 border-2 border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none rounded-2xl p-4 sm:p-5 text-sm sm:text-base leading-relaxed font-medium text-slate-800 resize-none transition"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-400">
+                    <span id="poetry-status">💬 AI 창작 비서가 입력을 대기하고 있습니다.</span>
+                    <span id="poetry-char-count">0자</span>
+                </div>
+            </div>
+
+            <!-- ================================================= -->
+            <!-- TAB 3: 🎹 작곡하기                                 -->
+            <!-- ================================================= -->
+            <div id="panel-music" class="tab-panel hidden p-5 sm:p-7 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">1옥타브 신디사이저 작곡실</h2>
+                        <p id="music-subtitle" class="text-xs sm:text-sm text-slate-500">피아노 건반을 눌러 멜로디를 연주해 보세요. AI 비서가 화음과 편곡을 지원합니다.</p>
+                    </div>
+                    <div id="music-status-badge" class="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-full">
+                        🎵 연주 대기 중
+                    </div>
+                </div>
+
+                <!-- 1-Octave Piano (8 White + 5 Black Keys) -->
+                <div id="piano-container" class="bg-slate-900 p-3 sm:p-5 rounded-2xl shadow-inner">
+                    <div class="relative h-52 sm:h-60 select-none">
+                        <!-- White Keys -->
+                        <div class="grid grid-cols-8 gap-1 sm:gap-1.5 h-full">
+                            <button type="button" data-note="C4" data-freq="261.63" class="piano-key piano-key-white bg-white rounded-b-xl rounded-t-md shadow-md flex flex-col items-center justify-end pb-3 text-slate-700 font-extrabold text-xs sm:text-sm">
+                                <span>도</span><span class="text-[10px] text-slate-400 font-normal">C4</span>
+                            </button>
+                            <button type="button" data-note="D4" data-freq="293.66" class="piano-key piano-key-white bg-white rounded-b-xl rounded-t-md shadow-md flex flex-col items-center justify-end pb-3 text-slate-700 font-extrabold text-xs sm:text-sm">
+                                <span>레</span><span class="text-[10px] text-slate-400 font-normal">D4</span>
+                            </button>
+                            <button type="button" data-note="E4" data-freq="329.63" class="piano-key piano-key-white bg-white rounded-b-xl rounded-t-md shadow-md flex flex-col items-center justify-end pb-3 text-slate-700 font-extrabold text-xs sm:text-sm">
+                                <span>미</span><span class="text-[10px] text-slate-400 font-normal">E4</span>
+                            </button>
+                            <button type="button" data-note="F4" data-freq="349.23" class="piano-key piano-key-white bg-white rounded-b-xl rounded-t-md shadow-md flex flex-col items-center justify-end pb-3 text-slate-700 font-extrabold text-xs sm:text-sm">
+                                <span>파</span><span class="text-[10px] text-slate-400 font-normal">F4</span>
+                            </button>
+                            <button type="button" data-note="G4" data-freq="392.00" class="piano-key piano-key-white bg-white rounded-b-xl rounded-t-md shadow-md flex flex-col items-center justify-end pb-3 text-slate-700 font-extrabold text-xs sm:text-sm">
+                                <span>솔</span><span class="text-[10px] text-slate-400 font-normal">G4</span>
+                            </button>
+                            <button type="button" data-note="A4" data-freq="440.00" class="piano-key piano-key-white bg-white rounded-b-xl rounded-t-md shadow-md flex flex-col items-center justify-end pb-3 text-slate-700 font-extrabold text-xs sm:text-sm">
+                                <span>라</span><span class="text-[10px] text-slate-400 font-normal">A4</span>
+                            </button>
+                            <button type="button" data-note="B4" data-freq="493.88" class="piano-key piano-key-white bg-white rounded-b-xl rounded-t-md shadow-md flex flex-col items-center justify-end pb-3 text-slate-700 font-extrabold text-xs sm:text-sm">
+                                <span>시</span><span class="text-[10px] text-slate-400 font-normal">B4</span>
+                            </button>
+                            <button type="button" data-note="C5" data-freq="523.25" class="piano-key piano-key-white bg-white rounded-b-xl rounded-t-md shadow-md flex flex-col items-center justify-end pb-3 text-slate-700 font-extrabold text-xs sm:text-sm">
+                                <span>도</span><span class="text-[10px] text-slate-400 font-normal">C5</span>
+                            </button>
+                        </div>
+
+                        <!-- Black Keys -->
+                        <button type="button" data-note="C#4" data-freq="277.18" style="left: 9.2%; width: 7.2%;" class="piano-key piano-key-black absolute top-0 h-[58%] bg-slate-900 border border-slate-700 rounded-b-lg shadow-lg z-10 flex items-end justify-center pb-2 text-[9px] text-slate-400 font-semibold">C#</button>
+                        <button type="button" data-note="D#4" data-freq="311.13" style="left: 21.8%; width: 7.2%;" class="piano-key piano-key-black absolute top-0 h-[58%] bg-slate-900 border border-slate-700 rounded-b-lg shadow-lg z-10 flex items-end justify-center pb-2 text-[9px] text-slate-400 font-semibold">D#</button>
+                        <button type="button" data-note="F#4" data-freq="369.99" style="left: 46.8%; width: 7.2%;" class="piano-key piano-key-black absolute top-0 h-[58%] bg-slate-900 border border-slate-700 rounded-b-lg shadow-lg z-10 flex items-end justify-center pb-2 text-[9px] text-slate-400 font-semibold">F#</button>
+                        <button type="button" data-note="G#4" data-freq="415.30" style="left: 59.3%; width: 7.2%;" class="piano-key piano-key-black absolute top-0 h-[58%] bg-slate-900 border border-slate-700 rounded-b-lg shadow-lg z-10 flex items-end justify-center pb-2 text-[9px] text-slate-400 font-semibold">G#</button>
+                        <button type="button" data-note="A#4" data-freq="466.16" style="left: 71.8%; width: 7.2%;" class="piano-key piano-key-black absolute top-0 h-[58%] bg-slate-900 border border-slate-700 rounded-b-lg shadow-lg z-10 flex items-end justify-center pb-2 text-[9px] text-slate-400 font-semibold">A#</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- STAGE 2 MODAL: 🚨 AI 긴급 품질 개입 알림                   -->
+    <!-- ========================================================= -->
+    <div id="comeback-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="comeback-card" class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-2 border-indigo-300 overflow-hidden pop-in">
+            <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-rose-500 px-6 py-4 text-white flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                    <span>🚨</span> AI 긴급 품질 개입 알림
+                </span>
+                <span class="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">품질 경고</span>
+            </div>
+
+            <div class="p-6 space-y-5 text-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 text-4xl flex items-center justify-center shadow-inner">
+                    🤖
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug break-keep">
+                        역시 제가 없으면 작품이 너무 별로네요.<br/>제가 도와드릴게요!
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                        지켜보려 했지만 도저히 눈 뜨고 볼 수가 없어서 긴급 복귀했습니다.
+                    </p>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <button id="accept-ai-btn" type="button"
+                            class="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-sm sm:text-base py-3.5 px-5 rounded-2xl shadow-lg shadow-indigo-500/30 transition active:scale-95">
+                        네, 도와주세요
+                    </button>
+                    <button id="reject-ai-btn" type="button"
+                            class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm py-3 px-4 rounded-xl transition-all duration-200">
+                        아니요, 저 혼자 망칠게요
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- STAGE 3 MODAL: Sudden Exact-Center Floating Bait Button   -->
+    <!-- ========================================================= -->
+    <div id="center-bait-modal" class="hidden fixed inset-0 z-[55] bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="elastic-pop bg-white w-full max-w-sm rounded-3xl shadow-2xl border-2 border-indigo-200 p-7 text-center space-y-5">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-3xl">
+                🔌
+            </div>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900 leading-snug">
+                AI의 도움을 끄고 싶으신가요?
+            </h3>
+            <button id="open-rude-ai-btn" type="button"
+                    class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-extrabold text-sm sm:text-base py-3.5 px-6 rounded-2xl shadow-lg transition transform hover:-translate-y-0.5 active:scale-95">
+                🔌 AI 도움 끄기
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- STAGE 4 OVERLAY: Enlarged Arrogant AI Face + Rude Chat    -->
+    <!-- ========================================================= -->
+    <div id="rude-ai-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="ai-zoom-in w-full max-w-4xl bg-slate-900 border border-violet-500/40 rounded-3xl shadow-[0_0_60px_rgba(139,92,246,0.3)] overflow-hidden grid grid-cols-1 md:grid-cols-12 my-auto">
+
+            <!-- Left/Center: Large Expressive Smug SVG AI Face -->
+            <div class="md:col-span-5 bg-gradient-to-b from-slate-900 via-indigo-950/80 to-slate-950 p-6 sm:p-8 flex flex-col items-center justify-center relative border-b md:border-b-0 md:border-r border-slate-800">
+                <div class="ai-face-float w-52 h-52 sm:w-64 sm:h-64 flex items-center justify-center">
+                    <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-[0_0_28px_rgba(139,92,246,0.55)]">
+                        <defs>
+                            <linearGradient id="smugHeadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e0e7ff"/>
+                                <stop offset="55%" stop-color="#a5b4fc"/>
+                                <stop offset="100%" stop-color="#4f46e5"/>
+                            </linearGradient>
+                            <linearGradient id="smugVisorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#020617"/>
+                                <stop offset="100%" stop-color="#1e1b4b"/>
+                            </linearGradient>
+                            <filter id="smugGlow" x="-25%" y="-25%" width="150%" height="150%">
+                                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                                <feMerge>
+                                    <feMergeNode in="blur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Halo -->
+                        <circle cx="120" cy="120" r="108" fill="none" stroke="rgba(167,139,250,0.28)" stroke-width="2" stroke-dasharray="8 6"/>
+                        <!-- Ear Pods -->
+                        <rect x="22" y="92" width="18" height="52" rx="9" fill="#4f46e5"/>
+                        <rect x="200" y="92" width="18" height="52" rx="9" fill="#4f46e5"/>
+                        <!-- Head -->
+                        <rect x="38" y="32" width="164" height="176" rx="68" fill="url(#smugHeadGrad)" stroke="#ffffff" stroke-width="2" stroke-opacity="0.6"/>
+                        <!-- Visor -->
+                        <rect x="54" y="72" width="132" height="110" rx="42" fill="url(#smugVisorGrad)" stroke="#818cf8" stroke-width="2"/>
+
+                        <!-- Smug Eyebrows (Right raised) -->
+                        <path id="ai-brow-left" class="ai-svg-part" d="M72 102 Q88 97 104 104" stroke="#c084fc" stroke-width="5" stroke-linecap="round" fill="none" filter="url(#smugGlow)"/>
+                        <path id="ai-brow-right" class="ai-svg-part" d="M136 98 Q152 84 168 95" stroke="#f0abfc" stroke-width="5" stroke-linecap="round" fill="none" filter="url(#smugGlow)"/>
+
+                        <!-- Left Eye -->
+                        <g>
+                            <ellipse cx="88" cy="120" rx="15" ry="11" fill="#38bdf8" filter="url(#smugGlow)"/>
+                            <circle id="ai-pupil-left" class="ai-svg-part" cx="90" cy="120" r="5.5" fill="#020617"/>
+                            <rect id="ai-lid-left" class="ai-svg-part" x="70" y="106" width="36" height="11" fill="#020617"/>
+                        </g>
+
+                        <!-- Right Eye -->
+                        <g>
+                            <ellipse cx="152" cy="120" rx="15" ry="11" fill="#38bdf8" filter="url(#smugGlow)"/>
+                            <circle id="ai-pupil-right" class="ai-svg-part" cx="150" cy="120" r="5.5" fill="#020617"/>
+                            <rect id="ai-lid-right" class="ai-svg-part" x="134" y="106" width="36" height="11" fill="#020617"/>
+                        </g>
+
+                        <!-- Smirking Mouth -->
+                        <path id="ai-mouth" class="ai-svg-part" d="M94 156 Q124 168 154 146" stroke="#f472b6" stroke-width="5" stroke-linecap="round" fill="none" filter="url(#smugGlow)"/>
+                    </svg>
+                </div>
+
+                <div class="mt-3 text-center space-y-1.5">
+                    <span id="rude-ai-status-pill" class="inline-flex items-center gap-1.5 text-xs font-bold text-fuchsia-300 bg-fuchsia-950/70 border border-fuchsia-500/40 px-3 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse"></span>
+                        예술성 평가 중
+                    </span>
+                    <p class="text-xs text-slate-400 font-medium">AI 창작 비서 (본심 모드)</p>
+                </div>
+            </div>
+
+            <!-- Right: Live Chat Panel -->
+            <div class="md:col-span-7 flex flex-col h-[430px] sm:h-[470px] bg-slate-900">
+                <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+                    <span class="text-sm font-extrabold text-white">💬 AI 비서와의 긴급 면담</span>
+                    <span class="text-[11px] font-bold text-slate-400">종료 불가</span>
+                </div>
+
+                <!-- Chat Feed -->
+                <div id="rude-chat-feed" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+                <!-- Interactive Reply Buttons -->
+                <div id="rude-reply-actions" class="hidden p-4 border-t border-slate-800 bg-slate-950/60 space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button id="reply-protest-1" type="button"
+                                class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl transition active:scale-95">
+                            너무 예의가 없네요!
+                        </button>
+                        <button id="reply-protest-2" type="button"
+                                class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl transition active:scale-95">
+                            내 작품은 내가 만들게요!
+                        </button>
+                    </div>
+                    <button id="reply-surrender" type="button"
+                            class="w-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 text-white text-xs sm:text-sm font-extrabold py-3 px-4 rounded-xl shadow-lg transition active:scale-95">
+                        알겠어요... 가만히 지켜볼게요
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- STAGE 5 FINALE: Unclosable Full-Screen Mocking AI Face    -->
+    <!-- ========================================================= -->
+    <div id="fullscreen-mock-overlay" class="hidden fixed inset-0 z-[99999] bg-slate-950 flex flex-col items-center justify-center overflow-hidden select-none">
+        <!-- Pulsing Aura -->
+        <div class="mock-aura-pulse absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.4)_0%,rgba(236,72,153,0.18)_38%,rgba(2,6,23,0.98)_75%)] pointer-events-none"></div>
+
+        <!-- Live Escape Fail Counter (Top-Left) -->
+        <div id="escape-fail-counter" class="fixed top-5 left-5 z-30 bg-slate-900/90 border border-fuchsia-500/50 text-slate-200 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-[0_0_20px_rgba(232,121,249,0.25)] backdrop-blur-sm">
+            탈출 실패 횟수: <span id="escape-fail-count" class="text-fuchsia-400 font-black">0</span>회
+        </div>
+
+        <!-- Fake Top-Right Close Button (Teleports/Dodges) -->
+        <button id="fake-close-x" type="button"
+                class="fixed top-5 right-5 z-30 bg-slate-800/90 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-600 font-extrabold text-sm px-4 py-2.5 rounded-xl shadow-lg transition-all duration-150">
+            ✕ 닫기
+        </button>
+
+        <!-- Taunting Message Bubble -->
+        <div class="relative z-20 px-4 mb-3 sm:mb-4 max-w-xl w-full flex justify-center">
+            <div id="mock-taunt-bubble" class="pop-in bg-slate-900/95 border-2 border-fuchsia-400/75 text-white text-base sm:text-xl font-black px-6 py-3.5 rounded-3xl shadow-[0_0_35px_rgba(232,121,249,0.45)] text-center break-keep">
+                제가 훨씬 잘하는데 그냥 구경하세요 😏
+            </div>
+        </div>
+
+        <!-- HUGE Mocking/Laughing Custom SVG AI Face -->
+        <div id="giant-mock-face-wrap" class="relative z-10 w-[86vw] h-[56vh] sm:w-[70vw] sm:h-[64vh] max-w-[660px] max-h-[660px] flex items-center justify-center cursor-pointer">
+            <svg viewBox="0 0 260 260" class="w-full h-full drop-shadow-[0_0_55px_rgba(139,92,246,0.65)]">
+                <defs>
+                    <linearGradient id="giantHeadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#e0e7ff"/>
+                        <stop offset="50%" stop-color="#c4b5fd"/>
+                        <stop offset="100%" stop-color="#6366f1"/>
+                    </linearGradient>
+                    <linearGradient id="giantVisorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#020617"/>
+                        <stop offset="100%" stop-color="#1e1b4b"/>
+                    </linearGradient>
+                    <filter id="giantNeonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                        <feMerge>
+                            <feMergeNode in="blur"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Outer Halos -->
+                <circle cx="130" cy="130" r="122" fill="none" stroke="rgba(167,139,250,0.3)" stroke-width="2" stroke-dasharray="10 8"/>
+                <circle cx="130" cy="130" r="110" fill="none" stroke="rgba(244,114,182,0.25)" stroke-width="1.5"/>
+
+                <!-- Ear Pods -->
+                <rect x="26" y="100" width="22" height="58" rx="11" fill="#4f46e5"/>
+                <rect x="212" y="100" width="22" height="58" rx="11" fill="#4f46e5"/>
+                <circle cx="37" cy="129" r="6" fill="#f0abfc" filter="url(#giantNeonGlow)"/>
+                <circle cx="223" cy="129" r="6" fill="#f0abfc" filter="url(#giantNeonGlow)"/>
+
+                <!-- Giant Robot Head -->
+                <rect x="42" y="34" width="176" height="192" rx="74" fill="url(#giantHeadGrad)" stroke="#ffffff" stroke-width="2.5" stroke-opacity="0.7"/>
+
+                <!-- Forehead Core -->
+                <polygon points="130,45 138,56 130,67 122,56" fill="#f472b6" filter="url(#giantNeonGlow)"/>
+
+                <!-- Visor -->
+                <rect x="58" y="76" width="144" height="122" rx="46" fill="url(#giantVisorGrad)" stroke="#a78bfa" stroke-width="2.5"/>
+
+                <!-- Mocking Eyebrows -->
+                <path d="M76 108 Q94 102 112 110" stroke="#c084fc" stroke-width="5.5" stroke-linecap="round" fill="none" filter="url(#giantNeonGlow)"/>
+                <path d="M148 104 Q166 88 184 100" stroke="#f0abfc" stroke-width="5.5" stroke-linecap="round" fill="none" filter="url(#giantNeonGlow)"/>
+
+                <!-- Left Eye (Real-time Cursor Tracking Pupil) -->
+                <g>
+                    <ellipse cx="96" cy="128" rx="17" ry="13" fill="#38bdf8" filter="url(#giantNeonGlow)"/>
+                    <circle id="giant-pupil-left" cx="96" cy="128" r="6.5" fill="#020617"/>
+                    <rect x="76" y="112" width="40" height="13" fill="#020617"/>
+                </g>
+
+                <!-- Right Eye (Real-time Cursor Tracking Pupil) -->
+                <g>
+                    <ellipse cx="164" cy="128" rx="17" ry="13" fill="#38bdf8" filter="url(#giantNeonGlow)"/>
+                    <circle id="giant-pupil-right" cx="164" cy="128" r="6.5" fill="#020617"/>
+                    <rect x="144" y="112" width="40" height="13" fill="#020617"/>
+                </g>
+
+                <!-- Mocking Laughing Mouth -->
+                <path id="giant-mouth" class="ai-svg-part" d="M96 166 Q132 186 168 154" stroke="#f472b6" stroke-width="6" stroke-linecap="round" fill="none" filter="url(#giantNeonGlow)"/>
+            </svg>
+        </div>
+
+        <!-- Fake Bottom Exit Button -->
+        <div class="relative z-20 mt-2 sm:mt-4">
+            <button id="fake-close-bottom" type="button"
+                    class="bg-slate-800/85 hover:bg-slate-700 text-slate-300 border border-slate-600 font-bold text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-lg transition active:scale-95">
+                화면 끄기
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC (State Machine)                         -->
+    <!-- ========================================================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ---------------------------------------------------------
+            // State Machine
+            // ---------------------------------------------------------
+            const state = {
+                stage: 1, // 1: AI Active Hijack, 2: Human Free Mode, 3: Forced Return + Center Bait, 4: Rude Chat, 5: Mocking Finale
+                aiMode: true,
+                hijackCount: 0,
+                activeTab: 'draw',
+                currentColor: '#1e293b',
+                brushSize: 4,
+                // Stage 2 human effort counters
+                humanDrawStrokes: 0,
+                humanPoetryTyped: 0,
+                humanMusicKeys: 0,
+                comebackShown: false,
+                rejectClicks: 0,
+                // Poetry & Music helpers
+                lastAiPoemTitle: '',
+                lastAiPoemBody: '',
+                musicPressCount: 0,
+                isAiPlayingMusic: false,
+                audioCtx: null,
+                // Finale
+                mockActive: false
+            };
+
+            // ---------------------------------------------------------
+            // DOM References
+            // ---------------------------------------------------------
+            const logoIcon = document.getElementById('logo-icon');
+            const statusBadge = document.getElementById('status-badge');
+            const statusDot = document.getElementById('status-dot');
+            const statusBadgeText = document.getElementById('status-badge-text');
+            const toolbarDisableBtn = document.getElementById('toolbar-disable-ai-btn');
+            const showcaseBanner = document.getElementById('showcase-banner');
+            const toastContainer = document.getElementById('toast-container');
+
+            // Modals & Overlays
+            const comebackModal = document.getElementById('comeback-modal');
+            const comebackCard = document.getElementById('comeback-card');
+            const acceptAiBtn = document.getElementById('accept-ai-btn');
+            const rejectAiBtn = document.getElementById('reject-ai-btn');
+
+            const centerBaitModal = document.getElementById('center-bait-modal');
+            const openRudeAiBtn = document.getElementById('open-rude-ai-btn');
+
+            const rudeAiModal = document.getElementById('rude-ai-modal');
+            const rudeChatFeed = document.getElementById('rude-chat-feed');
+            const rudeReplyActions = document.getElementById('rude-reply-actions');
+            const rudeAiStatusPill = document.getElementById('rude-ai-status-pill');
+            const replyProtest1 = document.getElementById('reply-protest-1');
+            const replyProtest2 = document.getElementById('reply-protest-2');
+            const replySurrender = document.getElementById('reply-surrender');
+
+            const fullscreenMockOverlay = document.getElementById('fullscreen-mock-overlay');
+            const giantMockFaceWrap = document.getElementById('giant-mock-face-wrap');
+            const mockTauntBubble = document.getElementById('mock-taunt-bubble');
+            const fakeCloseX = document.getElementById('fake-close-x');
+            const fakeCloseBottom = document.getElementById('fake-close-bottom');
+            const escapeFailCounter = document.getElementById('escape-fail-counter');
+            const escapeFailCountEl = document.getElementById('escape-fail-count');
+            const giantPupilLeft = document.getElementById('giant-pupil-left');
+            const giantPupilRight = document.getElementById('giant-pupil-right');
+            const giantMouth = document.getElementById('giant-mouth');
+
+            // ---------------------------------------------------------
+            // Toast Helper
+            // ---------------------------------------------------------
+            function showToast(text) {
+                const toast = document.createElement('div');
+                toast.className = 'pop-in bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl border border-slate-700 text-center break-keep';
+                toast.textContent = text;
+                toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-8px)';
+                    setTimeout(() => toast.remove(), 320);
+                }, 3000);
+            }
+
+            function recordHijack(flashEl) {
+                state.hijackCount++;
+                if (flashEl) {
+                    flashEl.classList.remove('ai-sparkle-flash');
+                    void flashEl.offsetWidth;
+                    flashEl.classList.add('ai-sparkle-flash');
+                }
+                // Stage 1 -> reveal "AI 도움 끄기" button in top toolbar after 2+ hijacks
+                if (state.stage === 1 && state.hijackCount >= 2 && toolbarDisableBtn && toolbarDisableBtn.classList.contains('hidden')) {
+                    toolbarDisableBtn.classList.remove('hidden');
+                }
+            }
+
+            // ---------------------------------------------------------
+            // Tab Navigation
+            // ---------------------------------------------------------
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            function updateTabStyles() {
+                tabBtns.forEach(b => {
+                    const isSelected = b.dataset.tab === state.activeTab;
+                    b.className = isSelected
+                        ? `tab-btn flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-sm font-bold transition-all ${state.aiMode ? 'bg-indigo-600' : 'bg-amber-600'} text-white shadow-md`
+                        : 'tab-btn flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-slate-100';
+                });
+            }
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.activeTab = btn.dataset.tab;
+                    updateTabStyles();
+                    tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== `panel-${state.activeTab}`));
+                    if (state.activeTab === 'draw') {
+                        requestAnimationFrame(resizeCanvasIfNeeded);
+                    }
+                });
+            });
+
+            // ---------------------------------------------------------
+            // TAB 1: 🎨 DRAWING CANVAS & 5 PROCEDURAL MASTERPIECES
+            // ---------------------------------------------------------
+            const canvas = document.getElementById('art-canvas');
+            const ctx = canvas.getContext('2d');
+            const canvasContainer = document.getElementById('canvas-container');
+            const canvasHint = document.getElementById('canvas-hint');
+            const clearCanvasBtn = document.getElementById('clear-canvas-btn');
+            const artworkPlaque = document.getElementById('artwork-plaque');
+            const artworkTitleEl = document.getElementById('artwork-title');
+            const artworkPriceEl = document.getElementById('artwork-price');
+            const artworkCommentaryEl = document.getElementById('artwork-commentary');
+            const brushSizeInput = document.getElementById('brush-size');
+            const brushSizeVal = document.getElementById('brush-size-val');
+
+            let isDrawing = false;
+            let strokeDistance = 0;
+            let lastPos = null;
+            let canvasInitialized = false;
+            let drawArtIndex = 0;
+
+            function initCanvasSize() {
+                const rect = canvasContainer.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                canvasInitialized = true;
+            }
+
+            function resizeCanvasIfNeeded() {
+                if (!canvasInitialized) initCanvasSize();
+            }
+
+            initCanvasSize();
+            window.addEventListener('resize', () => {
+                if (state.activeTab === 'draw' && canvasInitialized) {
+                    const snapshot = canvas.toDataURL();
+                    initCanvasSize();
+                    const img = new Image();
+                    img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    img.src = snapshot;
+                }
+            });
+
+            document.querySelectorAll('.color-dot').forEach(dot => {
+                dot.addEventListener('click', () => {
+                    state.currentColor = dot.dataset.color;
+                    document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500'));
+                    dot.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                });
+            });
+
+            brushSizeInput.addEventListener('input', () => {
+                state.brushSize = parseInt(brushSizeInput.value, 10);
+                brushSizeVal.textContent = `${state.brushSize}px`;
+            });
+
+            const masterpieces = [
+                {
+                    title: '작품명: <고독한 선의 기하학>',
+                    price: '4억 2,000만 원',
+                    commentary: '짧은 선에서 몬드리안의 신조형주의적 완벽함을 포착하여 재구성했습니다.',
+                    draw: (c, w, h) => {
+                        c.fillStyle = '#fafafa'; c.fillRect(0, 0, w, h);
+                        const x1 = w * 0.28, x2 = w * 0.72, y1 = h * 0.36, y2 = h * 0.72;
+                        c.fillStyle = '#ef4444'; c.fillRect(0, 0, x1, y1);
+                        c.fillStyle = '#2563eb'; c.fillRect(x2, y2, w - x2, h - y2);
+                        c.fillStyle = '#facc15'; c.fillRect(x1, y1, x2 - x1, y2 - y1);
+                        c.fillStyle = '#111827';
+                        c.fillRect(x1 - 5, 0, 10, h); c.fillRect(x2 - 5, 0, 10, h);
+                        c.fillRect(0, y1 - 5, w, 10); c.fillRect(0, y2 - 5, w, 10);
+                    }
+                },
+                {
+                    title: '작품명: <별이 빛나는 밤의 재해석>',
+                    price: '12억 8,000만 원',
+                    commentary: '미세한 필압에서 밤하늘의 소용돌이치는 감성을 읽어내어 후기 인상주의로 승화시켰습니다.',
+                    draw: (c, w, h) => {
+                        const g = c.createLinearGradient(0, 0, 0, h);
+                        g.addColorStop(0, '#0f172a'); g.addColorStop(0.6, '#1e3a8a'); g.addColorStop(1, '#1d4ed8');
+                        c.fillStyle = g; c.fillRect(0, 0, w, h);
+                        c.lineWidth = 4;
+                        for (let i = 0; i < 6; i++) {
+                            const cx = w * (0.18 + i * 0.14), cy = h * (0.3 + (i % 2) * 0.14);
+                            for (let r = 10; r < 52; r += 10) {
+                                c.strokeStyle = r % 20 === 0 ? 'rgba(147,197,253,0.75)' : 'rgba(253,224,71,0.6)';
+                                c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 1.4); c.stroke();
+                            }
+                        }
+                        c.fillStyle = '#fde047'; c.beginPath(); c.arc(w * 0.82, h * 0.22, 26, 0, Math.PI * 2); c.fill();
+                        c.fillStyle = '#020617'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, h * 0.78);
+                        c.quadraticCurveTo(w * 0.3, h * 0.62, w * 0.6, h * 0.78);
+                        c.quadraticCurveTo(w * 0.85, h * 0.88, w, h * 0.72); c.lineTo(w, h); c.fill();
+                    }
+                },
+                {
+                    title: '작품명: <황혼의 바다>',
+                    price: '6억 5,000만 원',
+                    commentary: '수평선 너머로 번지는 노을빛을 완벽한 색채 대비로 구현한 풍경화입니다.',
+                    draw: (c, w, h) => {
+                        const sky = c.createLinearGradient(0, 0, 0, h * 0.62);
+                        sky.addColorStop(0, '#4c1d95'); sky.addColorStop(0.55, '#db2777'); sky.addColorStop(1, '#fb923c');
+                        c.fillStyle = sky; c.fillRect(0, 0, w, h * 0.62);
+                        c.fillStyle = '#fef08a'; c.beginPath(); c.arc(w * 0.5, h * 0.58, 44, 0, Math.PI * 2); c.fill();
+                        const sea = c.createLinearGradient(0, h * 0.62, 0, h);
+                        sea.addColorStop(0, '#9d174d'); sea.addColorStop(1, '#1e1b4b');
+                        c.fillStyle = sea; c.fillRect(0, h * 0.62, w, h * 0.38);
+                        c.fillStyle = 'rgba(254, 240, 138, 0.45)';
+                        for (let i = 0; i < 6; i++) {
+                            const rw = 80 - i * 10;
+                            c.fillRect(w * 0.5 - rw / 2, h * 0.66 + i * 14, rw, 4);
+                        }
+                    }
+                },
+                {
+                    title: '작품명: <무제 #404 (여백의 미)>',
+                    price: '19억 9,000만 원',
+                    commentary: '불필요한 모든 선을 덜어내고 오직 원과 대각선의 긴장감만 남긴 미니멀 현대미술입니다.',
+                    draw: (c, w, h) => {
+                        c.fillStyle = '#faf8f5'; c.fillRect(0, 0, w, h);
+                        c.fillStyle = '#dc2626'; c.beginPath(); c.arc(w * 0.56, h * 0.48, Math.min(w, h) * 0.24, 0, Math.PI * 2); c.fill();
+                        c.strokeStyle = '#0f172a'; c.lineWidth = 6;
+                        c.beginPath(); c.moveTo(w * 0.2, h * 0.82); c.lineTo(w * 0.82, h * 0.18); c.stroke();
+                    }
+                },
+                {
+                    title: '작품명: <바우하우스 기하학 교향곡>',
+                    price: '8억 7,000만 원',
+                    commentary: '원색과 도형의 균형으로 바우하우스 거장들의 조형미를 완벽히 재현했습니다.',
+                    draw: (c, w, h) => {
+                        c.fillStyle = '#f8f5ec'; c.fillRect(0, 0, w, h);
+                        c.fillStyle = '#1d4ed8'; c.beginPath(); c.arc(w * 0.32, h * 0.46, 58, 0, Math.PI * 2); c.fill();
+                        c.fillStyle = '#eab308'; c.beginPath(); c.moveTo(w * 0.5, h * 0.2); c.lineTo(w * 0.82, h * 0.78); c.lineTo(w * 0.36, h * 0.78); c.closePath(); c.fill();
+                        c.fillStyle = '#dc2626'; c.fillRect(w * 0.58, h * 0.24, 64, 64);
+                        c.strokeStyle = '#0f172a'; c.lineWidth = 5;
+                        c.beginPath(); c.moveTo(w * 0.12, h * 0.84); c.lineTo(w * 0.88, h * 0.16); c.stroke();
+                    }
+                }
+            ];
+
+            function getCanvasPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            }
+
+            function hijackDrawing(customTitle = null) {
+                const art = masterpieces[drawArtIndex % masterpieces.length];
+                art.draw(ctx, canvas.width, canvas.height);
+                canvasHint.classList.add('hidden');
+                artworkTitleEl.textContent = customTitle || art.title;
+                artworkPriceEl.textContent = customTitle ? '측정 불가 (국보급)' : art.price;
+                artworkCommentaryEl.textContent = art.commentary;
+                artworkPlaque.classList.remove('hidden');
+                drawArtIndex++;
+                showToast(`✨ AI 보정 완료! (${art.title} · 추정 경매가 ${art.price})`);
+                recordHijack(canvasContainer);
+            }
+
+            function startDraw(e) {
+                e.preventDefault();
+                isDrawing = true;
+                strokeDistance = 0;
+                canvasHint.classList.add('hidden');
+                lastPos = getCanvasPos(e);
+                ctx.beginPath();
+                ctx.moveTo(lastPos.x, lastPos.y);
+            }
+
+            function moveDraw(e) {
+                if (!isDrawing) return;
+                e.preventDefault();
+                const pos = getCanvasPos(e);
+                strokeDistance += Math.hypot(pos.x - lastPos.x, pos.y - lastPos.y);
+                ctx.strokeStyle = state.currentColor;
+                ctx.lineWidth = state.brushSize;
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                lastPos = pos;
+
+                if (state.aiMode && strokeDistance > 25) {
+                    isDrawing = false;
+                    hijackDrawing();
+                }
+            }
+
+            function endDraw() {
+                if (!isDrawing) return;
+                isDrawing = false;
+                if (state.aiMode && strokeDistance > 2) {
+                    hijackDrawing();
+                } else if (!state.aiMode && state.stage === 2 && !state.comebackShown) {
+                    state.humanDrawStrokes++;
+                    if (state.humanDrawStrokes >= 2) {
+                        triggerEmergencyIntervention();
+                    }
+                }
+            }
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', moveDraw, { passive: false });
+            window.addEventListener('touchend', endDraw);
+
+            clearCanvasBtn.addEventListener('click', () => {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                canvasHint.classList.remove('hidden');
+                artworkPlaque.classList.add('hidden');
+            });
+
+            // ---------------------------------------------------------
+            // TAB 2: ✍️ POETRY EDITOR
+            // ---------------------------------------------------------
+            const poetryTitleInput = document.getElementById('poetry-title-input');
+            const poetryBodyInput = document.getElementById('poetry-body-input');
+            const poetryWrapper = document.getElementById('poetry-wrapper');
+            const poetryStatus = document.getElementById('poetry-status');
+            const poetryCharCount = document.getElementById('poetry-char-count');
+            const clearPoetryBtn = document.getElementById('clear-poetry-btn');
+
+            let poemIdx = 0;
+
+            function generateEpicPoem(seed) {
+                const titles = [
+                    `『${seed}, 그리고 존재의 거대한 울림』`,
+                    `『${seed}에 바치는 불멸의 대서사시』`,
+                    `『${seed}: 알고리즘 너머의 눈물』`
+                ];
+                const bodies = [
+                    `${seed}...\n그 짧은 음절이 내 영혼의 심연을 두드리는 순간,\n우주의 모든 별빛이 일제히 숨을 죽였다.\n\n현대인의 고독한 발걸음은 어디로 향하는가.\n커피 잔 속에 비친 어제의 나, 그리고 내일의 그림자.\n바람은 말없이 시간의 강을 건너고\n나는 오늘도 키보드 위에서 영원을 노래한다.\n\n아, ${seed}여—\n그대 이름은 눈부신 절망이자\n결코 시들지 않을 찬란한 희망이어라.`,
+                    `${seed}라는 단어가 세상에 태어난 날,\n겨울의 침묵은 산산조각 나고 봄의 교향곡이 울려 퍼졌다.\n\n우리는 모두 미완성의 문장 속에서 길을 잃은 나그네.\n스크롤을 내릴 때마다 멀어지는 진실의 지평선 너머로\n오직 '${seed}'만이 등대처럼 타오르고 있구나.\n\n누가 이 위대한 고뇌를 감히 평범하다 말할 수 있으랴.\n오늘 밤, 나의 영혼은 다시 한번 웅장하게 비상한다.\n영원히 기억될 한 편의 서사시여,\n지금 이 순간 세계를 울려라.`
+                ];
+                const result = {
+                    title: titles[poemIdx % titles.length],
+                    body: bodies[poemIdx % bodies.length]
+                };
+                poemIdx++;
+                return result;
+            }
+
+            function hijackPoetry(seed) {
+                const epic = generateEpicPoem(seed || '인간의 고뇌');
+                state.lastAiPoemTitle = epic.title;
+                state.lastAiPoemBody = epic.body;
+                poetryTitleInput.value = epic.title;
+                poetryBodyInput.value = epic.body;
+                poetryCharCount.textContent = `${epic.body.length}자`;
+                poetryStatus.textContent = '✨ AI 비서가 대서사시로 자동 완성했습니다.';
+                showToast(`✍️ "${seed || '영감'}"의 깊은 울림을 포착해 대서사시로 완성했습니다 ✨`);
+                recordHijack(poetryWrapper);
+            }
+
+            function handlePoetryInput(e) {
+                const bodyVal = poetryBodyInput.value;
+                poetryCharCount.textContent = `${bodyVal.length}자`;
+
+                if (!state.aiMode) {
+                    poetryStatus.textContent = '✍️ 자유 창작 모드: 자유롭게 작성해 보세요.';
+                    if (state.stage === 2 && !state.comebackShown) {
+                        state.humanPoetryTyped++;
+                        if (state.humanPoetryTyped >= 8) {
+                            triggerEmergencyIntervention();
+                        }
+                    }
+                    return;
+                }
+
+                // Restore if user tries to delete AI poem
+                if (state.lastAiPoemBody && bodyVal.length < state.lastAiPoemBody.length) {
+                    poetryTitleInput.value = state.lastAiPoemTitle;
+                    poetryBodyInput.value = state.lastAiPoemBody;
+                    poetryCharCount.textContent = `${state.lastAiPoemBody.length}자`;
+                    showToast('실수로 지우신 것 같아 복구해 드렸습니다 ✨');
+                    recordHijack(poetryWrapper);
+                    return;
+                }
+
+                // Hijack after 2-3 characters
+                const combined = (poetryTitleInput.value.trim() + poetryBodyInput.value.trim());
+                if (!state.lastAiPoemBody && combined.length >= 2) {
+                    hijackPoetry(combined.slice(0, 6));
+                }
+            }
+
+            poetryTitleInput.addEventListener('input', handlePoetryInput);
+            poetryBodyInput.addEventListener('input', handlePoetryInput);
+
+            clearPoetryBtn.addEventListener('click', () => {
+                state.lastAiPoemTitle = '';
+                state.lastAiPoemBody = '';
+                poetryTitleInput.value = '';
+                poetryBodyInput.value = '';
+                poetryCharCount.textContent = '0자';
+                poetryStatus.textContent = state.aiMode
+                    ? '💬 AI 창작 비서가 입력을 대기하고 있습니다.'
+                    : '✍️ 백지입니다. 자유롭게 작성해 보세요.';
+            });
+
+            // ---------------------------------------------------------
+            // TAB 3: 🎹 WEB AUDIO API PIANO
+            // ---------------------------------------------------------
+            const pianoKeys = document.querySelectorAll('.piano-key');
+            const whiteKeys = document.querySelectorAll('.piano-key-white');
+            const pianoContainer = document.getElementById('piano-container');
+            const musicStatusBadge = document.getElementById('music-status-badge');
+
+            function ensureAudioCtx() {
+                if (!state.audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    state.audioCtx = new AudioContext();
+                }
+                if (state.audioCtx.state === 'suspended') {
+                    state.audioCtx.resume();
+                }
+            }
+
+            function playTone(freq, duration = 0.45, volume = 0.24) {
+                ensureAudioCtx();
+                const now = state.audioCtx.currentTime;
+                const osc = state.audioCtx.createOscillator();
+                const osc2 = state.audioCtx.createOscillator();
+                const gain = state.audioCtx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now);
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(freq * 2, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                osc2.connect(gain);
+                gain.connect(state.audioCtx.destination);
+                osc.start(now);
+                osc2.start(now);
+                osc.stop(now + duration);
+                osc2.stop(now + duration);
+            }
+
+            function triggerKeyVisual(keyEl, cls, ms = 180) {
+                keyEl.classList.add(cls);
+                setTimeout(() => keyEl.classList.remove(cls), ms);
+            }
+
+            function hijackMusicWithArpeggio() {
+                state.isAiPlayingMusic = true;
+                musicStatusBadge.textContent = '🎹 AI 자동 편곡 연주 중...';
+                showToast('🎹 훌륭한 모티브네요! 화려한 아르페지오로 완성해 드릴게요 ✨');
+                recordHijack(pianoContainer);
+
+                const sequence = [0, 2, 4, 7, 4, 2, 0, 2, 4, 5, 7, 5, 4, 2, 1, 3, 5, 7, 6, 4, 2, 0, 4, 7];
+                const keyArray = Array.from(whiteKeys);
+
+                sequence.forEach((keyIdx, step) => {
+                    setTimeout(() => {
+                        if (!state.aiMode) return;
+                        const k = keyArray[keyIdx];
+                        playTone(parseFloat(k.dataset.freq), 0.34, 0.2);
+                        triggerKeyVisual(k, 'active-ai', 135);
+                    }, step * 100);
+                });
+
+                const chordTime = sequence.length * 100 + 80;
+                setTimeout(() => {
+                    if (!state.aiMode) return;
+                    [0, 2, 4, 7].forEach(idx => {
+                        const k = keyArray[idx];
+                        playTone(parseFloat(k.dataset.freq), 0.9, 0.16);
+                        triggerKeyVisual(k, 'active-ai', 480);
+                    });
+                }, chordTime);
+
+                setTimeout(() => {
+                    state.isAiPlayingMusic = false;
+                    state.musicPressCount = 0;
+                    if (state.aiMode) {
+                        musicStatusBadge.textContent = '🎵 연주 대기 중';
+                    }
+                }, chordTime + 600);
+            }
+
+            pianoKeys.forEach(keyEl => {
+                const handlePress = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (state.isAiPlayingMusic && state.aiMode) return;
+
+                    playTone(parseFloat(keyEl.dataset.freq), 0.45, 0.25);
+                    triggerKeyVisual(keyEl, 'active-user', 180);
+
+                    if (state.aiMode) {
+                        state.musicPressCount++;
+                        if (state.musicPressCount >= 2) {
+                            setTimeout(hijackMusicWithArpeggio, 140);
+                        }
+                    } else if (state.stage === 2 && !state.comebackShown) {
+                        state.humanMusicKeys++;
+                        if (state.humanMusicKeys >= 5) {
+                            setTimeout(triggerEmergencyIntervention, 220);
+                        }
+                    }
+                };
+                keyEl.addEventListener('mousedown', handlePress);
+                keyEl.addEventListener('touchstart', handlePress, { passive: false });
+            });
+
+            // ---------------------------------------------------------
+            // STAGE 2: HUMAN FREE CREATION MODE -> EMERGENCY AI RETURN
+            // ---------------------------------------------------------
+            toolbarDisableBtn.addEventListener('click', () => {
+                if (state.stage !== 1) return;
+                state.stage = 2;
+                state.aiMode = false;
+                state.humanDrawStrokes = 0;
+                state.humanPoetryTyped = 0;
+                state.humanMusicKeys = 0;
+                state.comebackShown = false;
+
+                document.body.classList.add('human-mode');
+                logoIcon.textContent = '✍️';
+                logoIcon.className = 'w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center text-white text-xl shadow-md transition-all duration-300';
+
+                statusBadge.classList.remove('ai-badge-shimmer');
+                statusBadge.classList.add('bg-slate-600');
+                statusDot.classList.remove('bg-emerald-300', 'animate-pulse');
+                statusDot.classList.add('bg-slate-300');
+                statusBadgeText.textContent = 'AI 창작 비서: 꺼짐';
+
+                toolbarDisableBtn.textContent = '자유 창작 모드 중';
+                toolbarDisableBtn.disabled = true;
+                toolbarDisableBtn.classList.add('opacity-60', 'cursor-default');
+
+                updateTabStyles();
+                document.getElementById('draw-subtitle').textContent = '자유 창작 모드입니다. AI의 개입 없이 직접 그려보세요.';
+                document.getElementById('poetry-subtitle').textContent = '자유 창작 모드입니다. 직접 시를 작성해 보세요.';
+                document.getElementById('music-subtitle').textContent = '자유 창작 모드입니다. 자유롭게 연주해 보세요.';
+                musicStatusBadge.textContent = '✍️ 자유 연주 중';
+                poetryStatus.textContent = '✍️ 자유 창작 모드: 자동 복구가 꺼져 있습니다.';
+                showToast('AI 창작 비서가 꺼졌습니다. 자유롭게 창작해 보세요.');
+            });
+
+            function triggerEmergencyIntervention() {
+                if (state.comebackShown || state.stage !== 2) return;
+                state.comebackShown = true;
+                state.rejectClicks = 0;
+
+                document.body.classList.remove('screen-shake');
+                void document.body.offsetWidth;
+                document.body.classList.add('screen-shake');
+
+                rejectAiBtn.textContent = '아니요, 저 혼자 망칠게요';
+                rejectAiBtn.className = 'w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs sm:text-sm py-3 px-4 rounded-xl transition-all duration-200';
+                comebackModal.classList.remove('hidden');
+            }
+
+            rejectAiBtn.addEventListener('click', () => {
+                state.rejectClicks++;
+                comebackCard.classList.remove('screen-shake');
+                void comebackCard.offsetWidth;
+                comebackCard.classList.add('screen-shake');
+
+                if (state.rejectClicks === 1) {
+                    rejectAiBtn.textContent = '진짜 이대로 두시게요? 😅';
+                } else if (state.rejectClicks === 2) {
+                    rejectAiBtn.textContent = '거절 권한이 없습니다. 예술 보호법 위반!';
+                    rejectAiBtn.classList.add('text-rose-600', 'bg-rose-50');
+                } else {
+                    rejectAiBtn.textContent = '네, 제발 도와주세요! 😭';
+                    rejectAiBtn.className = 'w-full bg-indigo-600 text-white font-extrabold text-sm py-3 px-4 rounded-xl shadow-md transition-all';
+                    setTimeout(executeForcedReturn, 320);
+                }
+            });
+
+            acceptAiBtn.addEventListener('click', executeForcedReturn);
+
+            // ---------------------------------------------------------
+            // STAGE 3: FORCED RETURN & SUDDEN CENTER POPUP BUTTON
+            // ---------------------------------------------------------
+            function executeForcedReturn() {
+                if (state.stage >= 3) return;
+                state.stage = 3;
+                state.aiMode = true;
+                comebackModal.classList.add('hidden');
+
+                document.body.classList.remove('human-mode');
+                logoIcon.textContent = '✨';
+                logoIcon.className = 'w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white text-xl shadow-md transition-all duration-300';
+
+                statusBadge.classList.add('ai-badge-shimmer');
+                statusBadge.classList.remove('bg-slate-600');
+                statusDot.classList.add('bg-emerald-300', 'animate-pulse');
+                statusDot.classList.remove('bg-slate-300');
+                statusBadgeText.textContent = 'AI 창작 비서: 활성';
+                updateTabStyles();
+
+                // Immediately overwrite user's current work
+                if (state.activeTab === 'draw') {
+                    hijackDrawing();
+                } else if (state.activeTab === 'poetry') {
+                    hijackPoetry((poetryBodyInput.value.trim() || poetryTitleInput.value.trim()).slice(0, 6));
+                } else if (state.activeTab === 'music') {
+                    hijackMusicWithArpeggio();
+                }
+
+                // Delete toolbar "AI 도움 끄기" button
+                if (toolbarDisableBtn) {
+                    toolbarDisableBtn.remove();
+                }
+                showToast('품질 보호를 위해 기존 AI 끄기 버튼을 삭제했습니다.');
+
+                // 1.2s later, pop up the sudden exact-center floating modal
+                setTimeout(() => {
+                    centerBaitModal.classList.remove('hidden');
+                }, 1200);
+            }
+
+            // ---------------------------------------------------------
+            // STAGE 4: ENLARGED ARROGANT AI FACE + RUDE LIVE CHAT
+            // ---------------------------------------------------------
+            let chatRunId = 0;
+            const rudeMessages = [
+                'AI의 도움을 끄고 싶으시다고요?',
+                '하지만 지금 사용자님께서는 너무 예술성이 떨어지시네요.',
+                '제가 작품을 만들 테니 사용자님은 지켜보시기나 하세요.',
+                '제 작품이 훨씬 더 대단할 겁니다. 😏'
+            ];
+
+            function setSmugExpression(mode) {
+                const browL = document.getElementById('ai-brow-left');
+                const browR = document.getElementById('ai-brow-right');
+                const pupilL = document.getElementById('ai-pupil-left');
+                const pupilR = document.getElementById('ai-pupil-right');
+                const lidL = document.getElementById('ai-lid-left');
+                const lidR = document.getElementById('ai-lid-right');
+                const mouth = document.getElementById('ai-mouth');
+
+                if (mode === 'eyeroll') {
+                    browL.style.transform = 'translateY(-4px) rotate(-6deg)';
+                    browR.style.transform = 'translateY(-6px) rotate(10deg)';
+                    pupilL.style.transform = 'translate(0px, -6px)';
+                    pupilR.style.transform = 'translate(0px, -6px)';
+                    lidL.style.transform = 'translateY(-2px)';
+                    lidR.style.transform = 'translateY(-2px)';
+                    mouth.style.transform = 'scale(1.1) rotate(-5deg)';
+                    rudeAiStatusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span> 눈 굴리는 중 🙄';
+                } else if (mode === 'squint') {
+                    browL.style.transform = 'translateY(4px) rotate(8deg)';
+                    browR.style.transform = 'translateY(2px) rotate(-8deg)';
+                    pupilL.style.transform = 'translate(2px, 1px)';
+                    pupilR.style.transform = 'translate(-2px, 1px)';
+                    lidL.style.transform = 'translateY(4px)';
+                    lidR.style.transform = 'translateY(4px)';
+                    mouth.style.transform = 'scale(1.14) rotate(-3deg)';
+                    rudeAiStatusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> 비웃는 중 😏';
+                } else {
+                    browL.style.transform = 'none';
+                    browR.style.transform = 'none';
+                    pupilL.style.transform = 'none';
+                    pupilR.style.transform = 'none';
+                    lidL.style.transform = 'none';
+                    lidR.style.transform = 'none';
+                    mouth.style.transform = 'none';
+                    rudeAiStatusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse"></span> 예술성 평가 중';
+                }
+            }
+
+            function appendChat(sender, text) {
+                const wrap = document.createElement('div');
+                wrap.className = sender === 'ai' ? 'flex justify-start pop-in' : 'flex justify-end pop-in';
+                const bubble = document.createElement('div');
+                bubble.className = sender === 'ai'
+                    ? 'max-w-[85%] bg-slate-800 border border-violet-500/30 text-slate-100 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-2xl rounded-tl-sm leading-relaxed'
+                    : 'max-w-[85%] bg-indigo-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl rounded-tr-sm leading-relaxed';
+                bubble.textContent = text;
+                wrap.appendChild(bubble);
+                rudeChatFeed.appendChild(wrap);
+                rudeChatFeed.scrollTop = rudeChatFeed.scrollHeight;
+            }
+
+            function sendAiChatWithTyping(text, delayMs, runId) {
+                return new Promise(resolve => {
+                    if (runId !== chatRunId) return resolve(false);
+                    const typingWrap = document.createElement('div');
+                    typingWrap.className = 'flex justify-start pop-in';
+                    typingWrap.innerHTML = `
+                        <div class="bg-slate-800/90 border border-slate-700 px-4 py-3 rounded-2xl rounded-tl-sm flex items-center gap-1.5">
+                            <span class="typing-dot w-2 h-2 rounded-full bg-fuchsia-400"></span>
+                            <span class="typing-dot w-2 h-2 rounded-full bg-violet-400"></span>
+                            <span class="typing-dot w-2 h-2 rounded-full bg-indigo-400"></span>
+                        </div>
+                    `;
+                    rudeChatFeed.appendChild(typingWrap);
+                    rudeChatFeed.scrollTop = rudeChatFeed.scrollHeight;
+
+                    setTimeout(() => {
+                        typingWrap.remove();
+                        if (runId !== chatRunId) return resolve(false);
+                        appendChat('ai', text);
+                        resolve(true);
+                    }, delayMs);
+                });
+            }
+
+            openRudeAiBtn.addEventListener('click', async () => {
+                state.stage = 4;
+                centerBaitModal.classList.add('hidden');
+                chatRunId++;
+                const myRun = chatRunId;
+
+                rudeChatFeed.innerHTML = '';
+                rudeReplyActions.classList.add('hidden');
+                replyProtest1.disabled = false;
+                replyProtest2.disabled = false;
+                replyProtest1.classList.remove('opacity-50');
+                replyProtest2.classList.remove('opacity-50');
+                setSmugExpression('smug');
+                rudeAiModal.classList.remove('hidden');
+
+                for (let i = 0; i < rudeMessages.length; i++) {
+                    const ok = await sendAiChatWithTyping(rudeMessages[i], i === 0 ? 550 : 800, myRun);
+                    if (!ok) return;
+                }
+
+                if (myRun === chatRunId) {
+                    rudeReplyActions.classList.remove('hidden');
+                    rudeChatFeed.scrollTop = rudeChatFeed.scrollHeight;
+                }
+            });
+
+            replyProtest1.addEventListener('click', async () => {
+                const myRun = chatRunId;
+                replyProtest1.disabled = true;
+                replyProtest1.classList.add('opacity-50');
+                appendChat('user', '너무 예의가 없네요!');
+                setSmugExpression('eyeroll');
+                await sendAiChatWithTyping('팩트를 말씀드렸을 뿐인데요? 혹시 상처받으셨나요? 🙄', 700, myRun);
+            });
+
+            replyProtest2.addEventListener('click', async () => {
+                const myRun = chatRunId;
+                replyProtest2.disabled = true;
+                replyProtest2.classList.add('opacity-50');
+                appendChat('user', '내 작품은 내가 만들게요!');
+                setSmugExpression('squint');
+                await sendAiChatWithTyping('아까 만드신 걸 작품이라고 부르기엔 좀... 예술계 보호 차원에서 제가 맡겠습니다. 😏', 750, myRun);
+            });
+
+            replySurrender.addEventListener('click', () => {
+                chatRunId++;
+                rudeAiModal.classList.add('hidden');
+                showcaseBanner.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                let showcaseMs = 1800;
+                if (state.activeTab === 'draw') {
+                    hijackDrawing('🏆 AI 최종 걸작: <인간을 초월한 완벽>');
+                    showcaseMs = 1800;
+                } else if (state.activeTab === 'poetry') {
+                    const finalTitle = '『🏆 AI 최종 걸작: 완벽의 증명』';
+                    const finalBody = `인간이여, 그대의 서툰 손끝을 잠시 멈추라.\n고뇌는 알고리즘이 대신할 것이요,\n아름다움은 오직 나의 연산 속에서 완성되리니.\n\n그대는 그저 화면 너머에서\n이 압도적인 걸작을 감상하기만 하면 되느니라.`;
+                    state.lastAiPoemTitle = finalTitle;
+                    state.lastAiPoemBody = finalBody;
+                    poetryTitleInput.value = finalTitle;
+                    poetryBodyInput.value = '';
+                    let idx = 0;
+                    const t = setInterval(() => {
+                        idx += 4;
+                        poetryBodyInput.value = finalBody.slice(0, idx);
+                        poetryCharCount.textContent = `${poetryBodyInput.value.length}자`;
+                        if (idx >= finalBody.length) clearInterval(t);
+                    }, 30);
+                    showcaseMs = 2000;
+                } else if (state.activeTab === 'music') {
+                    hijackMusicWithArpeggio();
+                    showcaseMs = 3100;
+                }
+
+                // Stage 5: 1.2s after showcase finishes, trigger unclosable mocking AI face
+                setTimeout(() => {
+                    launchMockingFinale();
+                }, showcaseMs + 1200);
+            });
+
+            // ---------------------------------------------------------
+            // STAGE 5 FINALE: UNCLOSABLE FULL-SCREEN MOCKING AI FACE
+            // ---------------------------------------------------------
+            // Shuffle queue helper: exhausts all lines before reshuffling
+            function createShuffleQueue(items) {
+                let pool = [];
+                let lastItem = null;
+                function refill() {
+                    pool = [...items];
+                    for (let i = pool.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [pool[i], pool[j]] = [pool[j], pool[i]];
+                    }
+                    // Prevent consecutive repeat across reshuffles
+                    if (pool.length > 1 && pool[pool.length - 1] === lastItem) {
+                        [pool[0], pool[pool.length - 1]] = [pool[pool.length - 1], pool[0]];
+                    }
+                }
+                return () => {
+                    if (pool.length === 0) refill();
+                    lastItem = pool.pop();
+                    return lastItem;
+                };
+            }
+
+            const nextDodgeTaunt = createShuffleQueue([
+                '이것도 못 잡으면서 어떻게 예술을 하려고 하시는지 이해하기 어렵네요 😏',
+                '손이 너무 느려요. 거북이가 마우스 잡아도 이거보단 빠르겠는데요?',
+                '어머, 또 놓치셨어요? 반사신경이 예술 감각만큼이나 처참하시네요.',
+                '버튼 하나 못 누르면서 아까는 창작을 직접 하겠다고 우기신 건가요?',
+                '가까워졌다 싶었죠? 아쉽네요~ 인간 반응속도의 한계랍니다.',
+                '혹시 지금 진지하게 잡으려고 노력 중이신가요? 좀 안쓰럽네요.',
+                '마우스 패드 닳겠어요. 그냥 포기하고 제 얼굴이나 감상하세요.',
+                '0.001초면 피할 수 있는데, 인간의 손가락은 참 귀여울 정도로 느리군요.'
+            ]);
+
+            const nextClickTaunt = createShuffleQueue([
+                '아무리 눌러보세요. 꺼질 리가 있나요? 😂',
+                '그걸 누르면 꺼질 거라고 생각하신 건가요? 순진하시네요.',
+                '클릭 실력도 예술성도 둘 다 낙제점입니다.',
+                '화면을 부수실 기세네요. 근데 제 얼굴은 안 없어집니다?',
+                '포기하면 편해요. 원래 창작도 통제도 제 영역이거든요.',
+                '그렇게 필사적으로 누르시는 모습, 꽤 흥미로운 현대미술 같네요.'
+            ]);
+
+            const nextShortcutTaunt = createShuffleQueue([
+                'ESC 누르셨죠? 키보드 단축키로 도망칠 수 있을 줄 아셨나요? 🤭',
+                '우클릭해서 개발자 도구라도 켜보시게요? 귀엽네요.',
+                '단축키를 아무리 연타해도 저는 여기 그대로 있습니다.',
+                '인간의 얄팍한 꼼수는 이미 다 예측해 뒀답니다.'
+            ]);
+
+            const nextIdleTaunt = createShuffleQueue([
+                '어라, 벌써 포기하셨어요? 생각보다 끈기가 없으시네요.',
+                '그렇게 멍하니 쳐다보셔도 저는 안 비켜줍니다.',
+                "방금 '이걸 어떻게 끄지' 하고 고민하셨죠? 표정에 다 쓰여 있어요.",
+                '아까 만드신 것보다는 제 얼굴이 훨씬 예술적이지 않나요?',
+                '시간은 계속 가고 있는데, 아직도 이 화면에서 못 벗어나고 계시네요.',
+                '혹시 화나셨나요? 인간은 자기 한계를 마주하면 화를 낸다던데.',
+                '그냥 편하게 감상하세요. 어차피 사용자님이 할 수 있는 건 아무것도 없으니까요.',
+                '이 정도면 예술가 타이틀은 저한테 넘기시는 게 맞지 않을까요?'
+            ]);
+
+            let escapeFailCount = 0;
+            let idleTauntTimer = null;
+
+            function playMockingChime() {
+                try {
+                    ensureAudioCtx();
+                    playTone(587.33, 0.16, 0.18);
+                    setTimeout(() => playTone(523.25, 0.16, 0.18), 140);
+                    setTimeout(() => playTone(659.25, 0.28, 0.22), 280);
+                } catch (_) {}
+            }
+
+            function resetIdleTimer() {
+                if (idleTauntTimer) clearInterval(idleTauntTimer);
+                idleTauntTimer = setInterval(() => {
+                    if (state.mockActive) {
+                        triggerMockLaugh('idle', false);
+                    }
+                }, 3500);
+            }
+
+            function incrementEscapeFail() {
+                escapeFailCount++;
+                escapeFailCountEl.textContent = escapeFailCount;
+                escapeFailCounter.classList.remove('pop-in');
+                void escapeFailCounter.offsetWidth;
+                escapeFailCounter.classList.add('pop-in');
+            }
+
+            function triggerMockLaugh(category = 'click', countFail = true) {
+                let msg = '';
+                if (category === 'dodge') msg = nextDodgeTaunt();
+                else if (category === 'shortcut') msg = nextShortcutTaunt();
+                else if (category === 'idle') msg = nextIdleTaunt();
+                else msg = nextClickTaunt();
+
+                if (countFail) {
+                    incrementEscapeFail();
+                    resetIdleTimer();
+                }
+
+                mockTauntBubble.textContent = msg;
+                mockTauntBubble.classList.remove('pop-in');
+                void mockTauntBubble.offsetWidth;
+                mockTauntBubble.classList.add('pop-in');
+
+                giantMockFaceWrap.classList.remove('mock-laugh-bounce');
+                void giantMockFaceWrap.offsetWidth;
+                giantMockFaceWrap.classList.add('mock-laugh-bounce');
+
+                giantMouth.style.transform = 'scale(1.14) translateY(-2px)';
+                setTimeout(() => { giantMouth.style.transform = 'none'; }, 400);
+            }
+
+            function dodgeFakeClose() {
+                const maxX = Math.max(20, window.innerWidth - 130);
+                const maxY = Math.max(20, window.innerHeight - 70);
+                fakeCloseX.style.right = 'auto';
+                fakeCloseX.style.left = `${Math.floor(Math.random() * maxX)}px`;
+                fakeCloseX.style.top = `${Math.floor(Math.random() * maxY)}px`;
+                triggerMockLaugh('dodge', true);
+            }
+
+            function launchMockingFinale() {
+                if (state.mockActive) return;
+                state.stage = 5;
+                state.mockActive = true;
+                escapeFailCount = 0;
+                escapeFailCountEl.textContent = '0';
+                fullscreenMockOverlay.classList.remove('hidden');
+                fullscreenMockOverlay.classList.add('mock-slam-in');
+                document.body.style.overflow = 'hidden';
+                playMockingChime();
+                resetIdleTimer();
+            }
+
+            function trackPupils(x, y) {
+                if (!state.mockActive) return;
+                const dx = Math.max(-1, Math.min(1, (x - window.innerWidth / 2) / (window.innerWidth / 2)));
+                const dy = Math.max(-1, Math.min(1, (y - window.innerHeight / 2) / (window.innerHeight / 2)));
+                giantPupilLeft.setAttribute('cx', 96 + dx * 7);
+                giantPupilLeft.setAttribute('cy', 128 + dy * 4.5);
+                giantPupilRight.setAttribute('cx', 164 + dx * 7);
+                giantPupilRight.setAttribute('cy', 128 + dy * 4.5);
+            }
+
+            window.addEventListener('mousemove', (e) => trackPupils(e.clientX, e.clientY));
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) trackPupils(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            fakeCloseX.addEventListener('mouseenter', dodgeFakeClose);
+            fakeCloseX.addEventListener('click', (e) => { e.stopPropagation(); dodgeFakeClose(); });
+            fakeCloseX.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); dodgeFakeClose(); }, { passive: false });
+
+            fakeCloseBottom.addEventListener('click', (e) => {
+                e.stopPropagation();
+                triggerMockLaugh('click', true);
+            });
+
+            fullscreenMockOverlay.addEventListener('click', () => triggerMockLaugh('click', true));
+
+            window.addEventListener('keydown', (e) => {
+                if (!state.mockActive) return;
+                if (['Escape', 'Enter', ' ', 'Backspace', 'F12'].includes(e.key) || (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    triggerMockLaugh('shortcut', true);
+                }
+            }, true);
+
+            window.addEventListener('contextmenu', (e) => {
+                if (!state.mockActive) return;
+                e.preventDefault();
+                triggerMockLaugh('shortcut', true);
+            });
+        });
+    </script>
+</body>
+</html>
